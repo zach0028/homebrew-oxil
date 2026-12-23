@@ -1,0 +1,43 @@
+name: bottles
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bottle:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build bottle from the tap formula
+        run: |
+          set -euo pipefail
+          brew install --build-bottle --formula ./Formula/oxil.rb
+          brew bottle --json \
+            --root-url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}" \
+            ./Formula/oxil.rb
+
+      - name: Upload bottle to the tap release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release create "$GITHUB_REF_NAME" \
+            --title "$GITHUB_REF_NAME" \
+            --notes "oxil bottles" \
+            Formula/oxil--*.bottle.tar.gz --clobber
+
+      - name: Print bottle block for the formula
+        run: |
+          echo "Paste the sha256 values into Formula/oxil.rb (inside 'bottle do ... end'):"
+          jq -r '.. | .sha256? // empty' Formula/oxil--*.bottle.json
+
+      # Bottles are keyed per macOS version; this runner produces one tag
+      # (e.g. arm64_sequoia). Add a runner matrix for wider coverage —
+      # systems without a matching bottle simply build from source.
