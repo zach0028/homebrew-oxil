@@ -12,6 +12,13 @@ class Oxil < Formula
   def install
     bin.install "oxil"
     bin.install "oxil-server"
+    # Prebuilt oxil-server only carries rpaths for the standard Homebrew
+    # prefixes. Add this machine's mlx lib dir so the binary resolves
+    # libmlx on its own under any brew prefix, then re-sign (the ad-hoc
+    # signature is invalidated by install_name_tool).
+    system "/usr/bin/install_name_tool",
+           "-add_rpath", (Formula["mlx"].opt_prefix/"lib").to_s, bin/"oxil-server"
+    system "/usr/bin/codesign", "--force", "--sign", "-", bin/"oxil-server"
   end
 
   def caveats
@@ -33,5 +40,6 @@ class Oxil < Formula
 
   test do
     assert_match version.to_s, shell_output("#{bin}/oxil --version")
+    assert_match "status=ok", shell_output("#{bin}/oxil-server --check-mlx")
   end
 end
