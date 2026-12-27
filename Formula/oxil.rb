@@ -1,8 +1,8 @@
 class Oxil < Formula
   desc "Low-level Rust and custom Metal LLM/VLM inference engine for Apple Silicon"
   homepage "https://oxil.dev"
-  url "https://github.com/zach0028/oxil/releases/download/v0.3.4/oxil-v0.3.4-macos-arm64.tar.gz"
-  sha256 "284a2ee27dca7ca61cc3f1c00f72016825ffc4cbe44525e767d0951e43fd95ba"
+  url "https://github.com/zach0028/oxil/releases/download/v0.3.5/oxil-v0.3.5-macos-arm64.tar.gz"
+  sha256 "3441857e9b6df4e1886638a8e9c1932470b06ed63e033ccb06f5b5c10152e603"
   license "Apache-2.0"
 
   depends_on arch: :arm64
@@ -12,6 +12,7 @@ class Oxil < Formula
   def install
     bin.install "oxil"
     bin.install "oxil-server"
+    bin.install "oxil-notch"
   end
 
   def caveats
@@ -27,12 +28,14 @@ class Oxil < Formula
         oxil models pull glimmer-1.5     # 24 GB+ (Meta Muse Glimmer 1.5 30B + DFlash2)
         oxil models pull qwen3-4b        # 8-18 GB MacBook Air (2.8 GiB, zero libmlx)
         oxil models pull swift-qwen4     # 32 GB+ (Qwen4 35B-A3B, 1M TQ4 context)
-        oxil start && oxil bench --eval --share   # Verified card -> https://oxil.dev/leaderboard
-        oxil quantize --help                      # Native Metal 4 GPU FITQ quantizer
+        oxil start && oxil notch         # Native MacBook / simulated external notch live HUD
+        oxil bench --eval --share        # Verified card -> https://oxil.dev/leaderboard
+        oxil quantize --help             # Native Metal 4 GPU FITQ quantizer
     EOS
   end
 
   test do
     assert_match version.to_s, shell_output("#{bin}/oxil --version")
+    assert_predicate bin/"oxil-notch", :executable?
   end
 end
