@@ -1,8 +1,8 @@
 class Oxil < Formula
   desc "Low-level Rust and custom Metal LLM/VLM inference engine for Apple Silicon"
   homepage "https://oxil.dev"
-  url "https://github.com/zach0028/oxil/releases/download/v0.3.6/oxil-v0.3.6-macos-arm64.tar.gz"
-  sha256 "f511ce45a2ec4312a7e5af75722dcb2514e494354a04938dc15c64921ff06a46"
+  url "https://github.com/zach0028/oxil/releases/download/v0.3.7/oxil-v0.3.7-macos-arm64.tar.gz"
+  sha256 "08b5114eca1f1f08fd1ff4e142697e835e2fb29fb6a0460d9acbd2c1aae1ca9f"
   license "Apache-2.0"
 
   depends_on arch: :arm64
@@ -27,8 +27,8 @@ class Oxil < Formula
         oxil models pull mistral5-q2.5   # 48 GB+ (34.9 GiB FITQ 95B, 0 swap)
         oxil models pull glimmer-1.5     # 24 GB+ (Meta Muse Glimmer 1.5 30B + DFlash2)
         oxil models pull qwen3-4b        # 8-18 GB MacBook Air (2.8 GiB, zero libmlx)
-        oxil models pull swift-qwen4     # 32 GB+ (Qwen4 35B-A3B, 1M TQ4 context)
-        oxil start && oxil notch         # Native MacBook / simulated external notch live HUD
+        oxil models pull swift-qwen4     # 32 GB+ (Qwen4 35B-A3B, 1M TQ4; 6-bit fits 16/24/36 GB via HYPREX)
+        oxil start && oxil notch         # Native MacBook / simulated external notch live HUD (HYPREX + Inkling)
         oxil bench --eval --share        # Verified card -> https://oxil.dev/leaderboard
         oxil quantize --help             # Native Metal 4 GPU FITQ quantizer
     EOS
